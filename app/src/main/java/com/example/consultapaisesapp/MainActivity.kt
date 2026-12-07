@@ -60,6 +60,7 @@ fun botonConsultar(){
     Button(
         onClick = {
             //scope.launch en lugar de runBlocking
+            //async necesita un scope padre (launch) para poder ejecutarse sin trabar la pantalla
             scope.launch {
                 val retrofit = Retrofit.Builder()
                     .baseUrl("https://api.restcountries.com/")
@@ -73,7 +74,15 @@ fun botonConsultar(){
 
                 try {
 
-                    val respuesta = servicio.descargarGet(miToken)
+                    //val respuesta = servicio.descargarGet(miToken)
+
+                    // async inicia la descarga y devuelve un objeto 'Deferred' (una promesa de resultado)
+                    val dataGet = async {
+                        servicio.descargarGet(miToken)
+                    }
+
+                    // .await() espera a que async termine y obtiene la RespuestaPaises real
+                    val respuesta = dataGet.await()
 
                     val listaPaises = respuesta.data.objects
 

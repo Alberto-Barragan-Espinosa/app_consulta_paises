@@ -10,9 +10,17 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.consultapaisesapp.Services.ApiRestContries
 import com.example.consultapaisesapp.ui.theme.ConsultaPaisesAppTheme
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import retrofit2.HttpException
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,21 +54,44 @@ fun HomeScreen(
 
 @Composable
 fun botonConsultar(){
+// Alcance de corrutina seguro para Jetpack Compose
+    val scope = rememberCoroutineScope ()
 
     Button(
         onClick = {
-            //TODO
-        },
+            //scope.launch en lugar de runBlocking
+            scope.launch {
+                val retrofit = Retrofit.Builder()
+                    .baseUrl("https://api.restcountries.com/")
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
 
+                val servicio = retrofit.create(ApiRestContries::class.java)
 
+                // TOKEN
+                val miToken = "Bearer rc_live_7d9615487649446bb6d224bbab8714a7"
+
+                try {
+
+                    val respuesta = servicio.descargarGet(miToken)
+                    
+                    val listaPaises = respuesta.data.objects
+
+                    listaPaises.forEach { pais ->
+                        println("País: ${pais.names?.common} | Capital: ${pais.capitals?.firstOrNull()?.name}")
+                    }
+                    //println("EXITO::::: $lista")
+                } catch (e: HttpException) {
+                    println("ERROR::::: ${e.code()} ::::: ${e.localizedMessage}")
+                } catch (e: Exception) {
+                    // Atrapa otros errores (ej. sin internet)
+                    println("ERROR GENERAL::::: ${e.localizedMessage}")
+                }
+            }
+        }
     ) {
-        Text(
-            text = "Consultar paices"
-        )
+        Text(text = "Consultar países")
     }
-
-
-
 }
 
 

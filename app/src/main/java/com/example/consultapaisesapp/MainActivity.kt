@@ -74,7 +74,7 @@ fun botonConsultar(){
                 try {
 
                     val respuesta = servicio.descargarGet(miToken)
-                    
+
                     val listaPaises = respuesta.data.objects
 
                     listaPaises.forEach { pais ->

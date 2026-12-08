@@ -88,19 +88,19 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation(
     modifier: Modifier = Modifier,
-    // Creamos el ViewModel aquí arriba para compartirlo entre ambas pantallas
+    // Creamos el ViewModel paraa poder compartirlo entre ambas pantallas
     viewModel: PaisesViewModel = viewModel()
 ) {
-    // 1. Controlador que maneja los cambios de pantalla y el botón "Atrás"
+
     val navController = rememberNavController()
 
-    // 2. Contenedor de rutas (startDestination indica cuál abre primero)
+
     NavHost(
         navController = navController,
         startDestination = "lista_paises",
         modifier = modifier
     ) {
-        // RUTA 1: Pantalla principal con el botón y la lista
+        // Pantalla principal con el botón y la lista
         composable (route = "lista_paises") {
             HomeScreen(
                 viewModel = viewModel,
@@ -111,12 +111,12 @@ fun AppNavigation(
             )
         }
 
-        // RUTA 2: Pantalla de detalle del país seleccionado
+        // Pantalla de detalle del país seleccionado
         composable(route = "detalle_pais") {
             DetallePaisScreen(
                 viewModel = viewModel,
                 onVolver = {
-                    navController.popBackStack() // Regresa a la ruta 1
+                    navController.popBackStack()
                 }
             )
         }
@@ -222,13 +222,8 @@ fun HomeScreen(
 
 
                 }
-                //HorizontalDivider()
-                /*
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 8.dp), // Margen izquierdo y derecho
-                    thickness = 1.dp, // Grosor de la línea
-                    color = Color.LightGray // Color personalizado
-                )*/
+                HorizontalDivider()
+
             }
 
         }
@@ -236,142 +231,8 @@ fun HomeScreen(
 }
 
 
-/*
-@Composable
-fun HomeScreen(
-    modifier: Modifier
-){
-    // TOKEN
-    val tokenTexto = stringResource(id = R.string.token_paises_service)
-
-    val scope = rememberCoroutineScope ()
-
-    // Al actualizarse, Compose redibuja el LazyColumn automáticamente
-    var listaPaises by remember { mutableStateOf<List<Pais>>(emptyList()) }
-
-    //botonConsultar()
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp)
-
-    ) {
 
 
-        //INICIA BOTON CONSULTAR PAISES
-        Button(
-            onClick = {
-                //scope.launch en lugar de runBlocking
-                //async necesita un scope padre (launch) para poder ejecutarse sin trabar la pantalla
-                scope.launch {
-                    val retrofit = Retrofit.Builder()
-                        .baseUrl("https://api.restcountries.com/")
-                        .addConverterFactory(GsonConverterFactory.create())
-                        .build()
-
-                    val servicio = retrofit.create(ApiRestContries::class.java)
-
-
-
-                    val miToken = "Bearer $tokenTexto"
-
-                    try {
-
-                        //val respuesta = servicio.descargarGet(miToken)
-
-                        // async inicia la descarga y devuelve un objeto 'Deferred' (una promesa de resultado)
-                        val dataGet = async {
-                            servicio.descargarGet(miToken)
-                        }
-
-                        // .await() espera a que async termine y obtiene la RespuestaPaises real
-                        val respuesta = dataGet.await()
-
-                        //val listaPaises = respuesta.data.objects
-                        listaPaises = respuesta.data.objects
-
-                        listaPaises.forEach { pais ->
-                            println("País: ${pais.names?.common} | Capital: ${pais.capitals?.firstOrNull()?.name}")
-                        }
-                        //println("EXITO::::: $lista")
-                    } catch (e: HttpException) {
-                        println("ERROR::::: ${e.code()} ::::: ${e.localizedMessage}")
-                    } catch (e: Exception) {
-                        // Atrapa otros errores (ej. sin internet)
-                        println("ERROR GENERAL::::: ${e.localizedMessage}")
-                    }
-                }
-            }
-        ) {
-            Text(text = "Consultar países")
-        }
-
-        //TERMINA BOTON CONSULTAR PAISES
-
-        LazyColumn {
-            items(items = listaPaises) { pais ->
-                /*
-                Text(
-                    text = "País: ${pais.names?.common ?: "Sin nombre"}",
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )*/
-                //Text("País: ${pais.names?.common ?: "Sin nombre"}")
-                CardFilledExample("País: ${pais.names?.common ?: "Sin nombre"}","Hola")
-            }
-        }
-    }
-}
-
-*/
-
-
-@Composable
-fun CardFilledExample(title : String, subtitle: String){
-    Card (
-        colors = CardDefaults.cardColors(
-            containerColor = Color(114,138,178)
-        ),
-        modifier = Modifier
-            .width(300.dp)
-            .height(300.dp)
-    ) {
-        Column()
-        {
-            Text(
-                text = title,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .padding(
-                        start = 10.dp,
-                        top = 5.dp
-                    )
-            )
-
-            Text(
-                text = subtitle,
-                fontSize = 16.sp,
-                modifier = Modifier.padding(
-                    start = 10.dp,
-                    bottom = 5.dp
-                )
-            )
-            /*
-
-            Image(
-                painter = painterResource(R.drawable.dragon),
-                contentDescription = title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(),
-                contentScale = ContentScale.Crop
-
-            )*/
-
-        }
-    }
-}
 
 
 /*
@@ -399,7 +260,7 @@ fun DetallePaisScreen(
     viewModel: PaisesViewModel,
     onVolver: () -> Unit
 ) {
-    // Leemos el país que guardamos en el ViewModel al hacer clic
+
     val pais = viewModel.paisSeleccionado
 
     val requestImage = ImageRequest.Builder(LocalContext.current)
@@ -422,20 +283,6 @@ fun DetallePaisScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
 
-        if (pais != null) {
-            Text(
-                text = pais.names?.common ?: "Sin nombre",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Nombre oficial: ${pais.names?.official ?: "N/A"}")
-            Text(text = "Capital: ${pais.capitals?.firstOrNull()?.name ?: "N/A"}")
-            Text(text = "Región: ${pais.region ?: "N/A"}")
-            Text(text = "Subregión: ${pais.subregion ?: "N/A"}")
-        } else {
-            Text(text = "No se seleccionó ningún país")
-        }
 
         if (requestImage.data != "") {
 
@@ -463,6 +310,8 @@ fun DetallePaisScreen(
                     println("onSuccess...")
                 },
             )
+        }else{
+            Text(text = "No hay bandera en el recurso")
         }
     }
 }

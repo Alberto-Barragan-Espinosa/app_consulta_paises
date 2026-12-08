@@ -5,7 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -45,6 +48,9 @@ import androidx.compose.ui.unit.sp
 
 //necesaria para el viewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 
 
 import com.example.consultapaisesapp.Models.PaisesViewModel
@@ -62,7 +68,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     )*/
 
-                    HomeScreen(modifier = Modifier.padding(innerPadding))
+                   // HomeScreen(modifier = Modifier.padding(innerPadding))
+                    AppNavigation(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -70,32 +77,105 @@ class MainActivity : ComponentActivity() {
 }
 
 
+@Composable
+fun AppNavigation(
+    modifier: Modifier = Modifier,
+    // Creamos el ViewModel aquí arriba para compartirlo entre ambas pantallas
+    viewModel: PaisesViewModel = viewModel()
+) {
+    // 1. Controlador que maneja los cambios de pantalla y el botón "Atrás"
+    val navController = rememberNavController()
+
+    // 2. Contenedor de rutas (startDestination indica cuál abre primero)
+    NavHost(
+        navController = navController,
+        startDestination = "lista_paises",
+        modifier = modifier
+    ) {
+        // RUTA 1: Pantalla principal con el botón y la lista
+        composable (route = "lista_paises") {
+            HomeScreen(
+                viewModel = viewModel,
+                onPaisClick = { pais ->
+                    viewModel.seleccionarPais(pais)
+                    navController.navigate("detalle_pais") // Navega a la ruta 2
+                }
+            )
+        }
+
+        // RUTA 2: Pantalla de detalle del país seleccionado
+        composable(route = "detalle_pais") {
+            DetallePaisScreen(
+                viewModel = viewModel,
+                onVolver = {
+                    navController.popBackStack() // Regresa a la ruta 1
+                }
+            )
+        }
+    }
+}
+
 
 
 @Composable
 fun HomeScreen(
-    modifier : Modifier,
-    viewModel: PaisesViewModel = viewModel() // Se conecta al ViewModel
+    //modifier : Modifier,
+    //viewModel: PaisesViewModel = viewModel() // Se conecta al ViewModel
+    viewModel: PaisesViewModel,
+    onPaisClick: (com.example.consultapaisesapp.Models.Pais) -> Unit
 ) {
 
     val tokenTexto = stringResource(id = R.string.token_paises_service)
 
-    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        Button(onClick = {
+    //Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            Button(onClick = {
 
-            println(tokenTexto)
-            viewModel.consultarPaises(tokenTexto)
-        }) {
-            Text("Consultar países")
-        }
+                println(tokenTexto)
+                viewModel.consultarPaises(tokenTexto)
+            }) {
+                Text("Consultar países")
+            }
+
+        /*
+            LazyColumn {
+                items(viewModel.listaPaises) { pais ->
+                    //Text("País: ${pais.names?.common ?: "Sin nombre"}")
+                    CardFilledExample("País: ${pais.names?.common ?: "Sin nombre"}","Hola")
+                }
+            }
+
+         */
 
         LazyColumn {
             items(viewModel.listaPaises) { pais ->
-                //Text("País: ${pais.names?.common ?: "Sin nombre"}")
-                CardFilledExample("País: ${pais.names?.common ?: "Sin nombre"}","Hola")
-            }
-        }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // Al tocar el elemento, ejecutamos el clic hacia el detalle
+                        .clickable { onPaisClick(pais) }
+                        .padding(vertical = 12.dp)
+                ) {
+                    
+                    Text(
+                        text = "País: ${pais.names?.common ?: "Sin nombre"}",
+                        fontSize = 18.sp
+                    )
 
+                    //CardFilledExample("País: ${pais.names?.common ?: "Sin nombre"}","Hola")
+
+
+                }
+                //HorizontalDivider()
+                /*
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 8.dp), // Margen izquierdo y derecho
+                    thickness = 1.dp, // Grosor de la línea
+                    color = Color.LightGray // Color personalizado
+                )*/
+            }
+
+        }
     }
 }
 
@@ -255,4 +335,42 @@ fun GreetingPreview() {
         Greeting("Android")
     }
 }*/
+
+
+
+@Composable
+fun DetallePaisScreen(
+    viewModel: PaisesViewModel,
+    onVolver: () -> Unit
+) {
+    // Leemos el país que guardamos en el ViewModel al hacer clic
+    val pais = viewModel.paisSeleccionado
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Button(onClick = onVolver) {
+            Text(text = "← Volver a la lista")
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        if (pais != null) {
+            Text(
+                text = pais.names?.common ?: "Sin nombre",
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "Nombre oficial: ${pais.names?.official ?: "N/A"}")
+            Text(text = "Capital: ${pais.capitals?.firstOrNull()?.name ?: "N/A"}")
+            Text(text = "Región: ${pais.region ?: "N/A"}")
+            Text(text = "Subregión: ${pais.subregion ?: "N/A"}")
+        } else {
+            Text(text = "No se seleccionó ningún país")
+        }
+    }
+}
 

@@ -18,6 +18,14 @@ class PaisesViewModel : ViewModel() {
     var listaPaises by mutableStateOf<List<Pais>>(emptyList())
         private set
 
+    // Guarda el pais seleccionado para mostrarlo en la vista de detalle
+    var paisSeleccionado by mutableStateOf<Pais?>(null)
+        private set
+
+    // Función que se llamara al presionar un ítem del LazyColumn
+    fun seleccionarPais(pais: Pais) {
+        paisSeleccionado = pais
+    }
 
 
 

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">ConsultaPaisesApp</string>
+    <string name="token_paises_service">rc_live_7d9615487649446bb6d224bbab8714a7</string>
 </resources>

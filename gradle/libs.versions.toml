@@ -11,7 +11,8 @@ composeBom = "2026.02.01"
 # Agregado por el curso retrofit
 retrofit = "2.11.0"
 gsonc = "2.11.0" #se le puso la "c" al final de gson por ser el "convertidor" para diferenciarlo de el que se importó en el video anterior
-
+#agregado por el curso imagenes coil
+coil = "2.6.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -31,6 +32,8 @@ androidx-compose-material3 = { group = "androidx.compose.material3", name = "mat
 # Agregado por el curso retrofit
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit"}
 gsonc = {group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "gsonc"} #es diferente al del video del curso anterior
+# Agregado por el curso coil
+coil = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 
 
 [plugins]

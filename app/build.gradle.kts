@@ -55,4 +55,11 @@ dependencies {
     // Agregado por el curso retrofit
     implementation(libs.retrofit)
     implementation(libs.gsonc)
+
+    //agregado por el curso
+    implementation(libs.coil)
+    implementation("io.coil-kt:coil:2.6.0")
+
+    //ViewModel
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 }

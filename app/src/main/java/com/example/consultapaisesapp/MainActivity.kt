@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,11 +38,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +57,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 
 
 import com.example.consultapaisesapp.Models.PaisesViewModel
@@ -149,6 +157,11 @@ fun HomeScreen(
 
         LazyColumn {
             items(viewModel.listaPaises) { pais ->
+                val requestImage = ImageRequest.Builder(LocalContext.current)
+                    //.data("País: ${pais.names?.common ?: "Sin nombre"}")
+                    .data("${pais.flag?.url_png ?: ""}")
+                    .build()
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -156,11 +169,54 @@ fun HomeScreen(
                         .clickable { onPaisClick(pais) }
                         .padding(vertical = 12.dp)
                 ) {
-                    
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically // Centra verticalmente texto
+                    ) {
+                        Text(
+                            text = "País: ${pais.names?.common ?: "Sin nombre"}",
+                            fontSize = 18.sp,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 12.dp) // Espacio de separación entre el texto y la bandera
+                        )
+                        if (requestImage.data != "") {
+
+
+                            AsyncImage(
+                                model = requestImage,
+                                //placeholder = painterResource(R.drawable.loading),
+                                placeholder = painterResource(R.drawable.ic_launcher_foreground),
+                                //error = painterResource(R.drawable.error),
+                                error = painterResource(R.drawable.ic_launcher_background),
+                                contentDescription = "Imagen de fondo",
+                                //contentScale = ContentScale.Fit,
+                                modifier =
+                                    Modifier
+                                        .width(80.dp),
+                                        //.clip(RoundedCornerShape(50.dp)),
+                                onLoading = { _ ->
+                                    println("onLoading...")
+                                },
+                                onError = { _ ->
+                                    println("onError...")
+                                },
+                                onSuccess = { _ ->
+                                    println("onSuccess...")
+                                },
+                            )
+                        }
+
+                    }
+
+                    /*
                     Text(
                         text = "País: ${pais.names?.common ?: "Sin nombre"}",
                         fontSize = 18.sp
                     )
+
+                     */
 
                     //CardFilledExample("País: ${pais.names?.common ?: "Sin nombre"}","Hola")
 
@@ -346,16 +402,25 @@ fun DetallePaisScreen(
     // Leemos el país que guardamos en el ViewModel al hacer clic
     val pais = viewModel.paisSeleccionado
 
+    val requestImage = ImageRequest.Builder(LocalContext.current)
+        //.data("País: ${pais.names?.common ?: "Sin nombre"}")
+        .data(pais?.flag?.url_png ?: "")
+        .build()
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(16.dp),
+
+        verticalArrangement = Arrangement.Center
     ) {
         Button(onClick = onVolver) {
             Text(text = "← Volver a la lista")
         }
 
         Spacer(modifier = Modifier.height(24.dp))
+
 
         if (pais != null) {
             Text(
@@ -370,6 +435,34 @@ fun DetallePaisScreen(
             Text(text = "Subregión: ${pais.subregion ?: "N/A"}")
         } else {
             Text(text = "No se seleccionó ningún país")
+        }
+
+        if (requestImage.data != "") {
+
+
+            AsyncImage(
+                model = requestImage,
+                //placeholder = painterResource(R.drawable.loading),
+                placeholder = painterResource(R.drawable.ic_launcher_foreground),
+                //error = painterResource(R.drawable.error),
+                error = painterResource(R.drawable.ic_launcher_background),
+                contentDescription = "Imagen de fondo",
+                //contentScale = ContentScale.Fit,
+                modifier =
+                    Modifier
+                        //.width(80.dp),
+                        .fillMaxWidth(),
+                //.clip(RoundedCornerShape(50.dp)),
+                onLoading = { _ ->
+                    println("onLoading...")
+                },
+                onError = { _ ->
+                    println("onError...")
+                },
+                onSuccess = { _ ->
+                    println("onSuccess...")
+                },
+            )
         }
     }
 }
